@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Resultado da Avaliação Integrativa 2026.2 · UNG Itaquaquecetuba</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root { --navy:#1F3A5F; --ink:#1E2430; --muted:#6B7280; --line:#E3E6EB; --soft:#F4F6F9; --ok:#2E8B57; --err:#C0392B; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--soft); font-size:15px; }
+  header { background:var(--navy); color:#fff; padding:14px 18px; }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:3px 0 0; font-size:13px; opacity:.85; }
+  main { max-width:760px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:14px; }
+  h2 { margin:0 0 10px; font-size:17px; color:var(--navy); }
+  .termo { max-height:230px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:10px 14px; background:#fafbfc; font-size:14px; line-height:1.5; }
+  .termo ol { padding-left:20px; margin:6px 0; }
+  .aceite { display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:14.5px; cursor:pointer; }
+  .aceite input { width:18px; height:18px; margin-top:2px; }
+  label.campo { display:block; font-size:13px; font-weight:600; margin:12px 0 4px; }
+  input[type=text] { width:100%; padding:10px; border:1px solid #cfd5dd; border-radius:7px; font-size:15px; font-family:inherit; }
+  button { font-family:inherit; font-size:15px; border-radius:7px; padding:10px 16px; border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; }
+  button.sec { background:#fff; color:var(--navy); }
+  button:disabled { opacity:.5; cursor:default; }
+  .regra { font-size:13px; color:var(--muted); }
+  .aviso { padding:10px 12px; border-radius:8px; font-size:14px; margin:12px 0 0; }
+  .aviso.info { background:#eef3f9; } .aviso.ok { background:#E3F2E9; color:#1d5e3a; } .aviso.err { background:#FBE5E2; color:#8a2a1f; }
+  .conta { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .oculto { display:none !important; }
+  iframe { width:100%; height:75vh; border:1px solid var(--line); border-radius:8px; }
+  .passo { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Resultado da Avaliação Integrativa 2026.2</h1>
+  <p>Curso de Direito · UNG Itaquaquecetuba · consulta individual</p>
+</header>
+<main>
+  <div class="card" id="carregando"><span class="regra">Carregando…</span></div>
+  <div class="card oculto" id="fechado"><h2>Consulta encerrada</h2><p id="fechadoTxt"></p></div>
+
+  <div id="portal" class="oculto">
+    <div class="card">
+      <div class="passo">Passo 1</div>
+      <h2>Termo de uso</h2>
+      <div class="termo">
+        <ol>
+          <li>Este portal permite que cada aluno consulte <b>somente o seu próprio</b> resultado da Avaliação Integrativa 2026.2.</li>
+          <li>O acesso é pessoal e intransferível. É proibido consultar, tentar consultar, copiar ou divulgar o resultado de outro aluno.</li>
+          <li>Cada acesso é registrado com a conta Google utilizada, a data e a hora. A primeira conta Google que consultar um RA fica vinculada a ele, e uma conta Google só pode consultar um RA.</li>
+          <li>O uso indevido será comunicado à coordenação do curso e poderá ser apurado nas esferas disciplinar, civil e penal, inclusive quanto à reparação de danos, nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e das normas da instituição.</li>
+          <li>O nome, o RA e a conta Google informados são usados apenas para identificar o aluno e registrar os acessos.</li>
+          <li>A consulta fica disponível até <b id="ateTxt"></b>.</li>
+        </ol>
+      </div>
+      <label class="aceite"><input type="checkbox" id="aceite"> <span>Li e concordo com o termo de uso.</span></label>
+    </div>
+
+    <div class="card">
+      <div class="passo">Passo 2</div>
+      <h2>Entre com a sua conta Google</h2>
+      <div id="semConta">
+        <div id="btnGoogle"></div>
+        <p class="regra" style="margin-top:8px">Use a sua própria conta. Ela fica registrada e vinculada ao seu RA.</p>
+      </div>
+      <div id="comConta" class="conta oculto">
+        <span>Conectado como <b id="emailTxt"></b></span>
+        <button class="sec" id="trocar">Trocar de conta</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="passo">Passo 3</div>
+      <h2>Seus dados</h2>
+      <label class="campo" for="nome">Nome completo (igual ao da matrícula)</label>
+      <input type="text" id="nome" autocomplete="name">
+      <label class="campo" for="ra">RA</label>
+      <input type="text" id="ra" inputmode="numeric" autocomplete="off">
+      <div style="margin-top:14px"><button id="ver">Ver meu resultado</button></div>
+      <div id="msg"></div>
+    </div>
+
+    <div class="card oculto" id="resultado">
+      <div class="conta">
+        <div><h2 id="resNome" style="margin:0"></h2><span class="regra" id="resTurma"></span></div>
+        <a id="baixar"><button>Baixar PDF</button></a>
+      </div>
+      <iframe id="pdf" title="Resultado individual" style="margin-top:12px"></iframe>
+    </div>
+  </div>
+</main>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbwaApqPpvV0vv5BnBps71xpqWqM91nrGIilCg5E87RUd58zlaLK5G_N81c42rOfayQqBw/exec';
+const $ = id => document.getElementById(id);
+let TOKEN = '', CLIENT_ID = '', urlPdf = '';
+
+// Chama o servidor sem usar a conta Google do navegador (o login do aluno vai dentro do pedido).
+function api(fn, args) {
+  return fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args || [] }) })
+    .then(r => r.json(), () => { throw new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.'); })
+    .then(r => { if (!r.ok) throw new Error(r.erro); return r.dados; });
+}
+function msg(texto, tipo) { $('msg').innerHTML = texto ? `<div class="aviso ${tipo || 'info'}">${texto}</div>` : ''; }
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function emailDoToken(t) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))).email || ''; }
+  catch (e) { return ''; }
+}
+
+function iniciarGoogle() {
+  if (!(window.google && google.accounts && google.accounts.id)) return setTimeout(iniciarGoogle, 200);
+  google.accounts.id.initialize({ client_id: CLIENT_ID, auto_select: false, callback: r => {
+    TOKEN = r.credential;
+    $('emailTxt').textContent = emailDoToken(TOKEN);
+    $('semConta').classList.add('oculto'); $('comConta').classList.remove('oculto');
+    msg('');
+  } });
+  google.accounts.id.renderButton($('btnGoogle'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'pt-BR' });
+}
+
+$('trocar').addEventListener('click', () => {
+  TOKEN = ''; google.accounts.id.disableAutoSelect();
+  $('comConta').classList.add('oculto'); $('semConta').classList.remove('oculto');
+  $('resultado').classList.add('oculto');
+});
+
+$('ver').addEventListener('click', () => {
+  if (!$('aceite').checked) return msg('Leia o termo de uso e marque "Li e concordo" (passo 1).', 'err');
+  if (!TOKEN) return msg('Entre com a sua conta Google (passo 2).', 'err');
+  const nome = $('nome').value.trim(), ra = $('ra').value.replace(/\D/g, '');
+  if (!nome || !ra) return msg('Preencha o seu nome completo e o seu RA.', 'err');
+  $('ver').disabled = true; msg('<span class="regra">Consultando…</span>');
+  api('alunoConsultar', [TOKEN, nome, ra, true]).then(d => {
+    $('ver').disabled = false; msg('Resultado encontrado.', 'ok');
+    const bytes = Uint8Array.from(atob(d.pdf), c => c.charCodeAt(0));
+    if (urlPdf) URL.revokeObjectURL(urlPdf);
+    urlPdf = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    $('pdf').src = urlPdf; $('baixar').href = urlPdf; $('baixar').download = d.arquivo;
+    $('resNome').textContent = d.nome; $('resTurma').textContent = d.turma + ' · Avaliação Integrativa 2026.2';
+    $('resultado').classList.remove('oculto'); $('resultado').scrollIntoView({ behavior: 'smooth' });
+  }).catch(e => {
+    $('ver').disabled = false; msg(esc(e.message), 'err');
+    if (/Login Google/.test(e.message)) $('trocar').click();
+  });
+});
+
+api('alunoInicio').then(d => {
+  $('carregando').classList.add('oculto');
+  if (!d.aberto) { $('fechadoTxt').textContent = 'A consulta individual ficou disponível até ' + d.ate + '. Em caso de dúvida, procure a coordenação do curso.'; $('fechado').classList.remove('oculto'); return; }
+  if (!d.clientId) { $('fechadoTxt').textContent = 'A consulta ainda não foi liberada. Tente novamente mais tarde.'; $('fechado').classList.remove('oculto'); return; }
+  CLIENT_ID = d.clientId; $('ateTxt').textContent = d.ate;
+  $('portal').classList.remove('oculto');
+  iniciarGoogle();
+}).catch(e => { $('carregando').innerHTML = `<div class="aviso err">${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
