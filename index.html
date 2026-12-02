@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lançamento AV2 · UNG Itaquaquecetuba</title>
+<style>
+  :root { --navy:#1F3A5F; --ink:#1E2430; --muted:#6B7280; --line:#E3E6EB; --soft:#F4F6F9; --ok:#2E8B57; --err:#C0392B; --warn:#B7791F; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--soft); font-size:15px; }
+  header { background:var(--navy); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:3px 0 0; font-size:13px; opacity:.85; }
+  header button { background:transparent; border:1px solid rgba(255,255,255,.7); color:#fff; font-size:13px; padding:7px 12px; }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; min-width:0; overflow:hidden; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+  label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; }
+  input, select { width:100%; padding:9px 10px; border:1px solid #cfd5dd; border-radius:7px; font-size:15px; font-family:inherit; background:#fff; }
+  input:focus, select:focus { outline:2px solid #2F6FB3; border-color:transparent; }
+  .tipos { display:flex; flex-wrap:wrap; gap:8px; }
+  .tipos label { font-weight:400; border:1px solid #cfd5dd; border-radius:7px; padding:8px 10px; cursor:pointer; display:flex; gap:6px; align-items:center; }
+  .tipos input { width:auto; }
+  .tipos label.sel { border-color:var(--navy); background:#eef3f9; font-weight:600; }
+  button { font-family:inherit; font-size:15px; border-radius:7px; padding:10px 16px; border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; }
+  button.sec { background:#fff; color:var(--navy); }
+  button.perigo { background:#fff; color:var(--err); border-color:var(--err); }
+  button.perigo.cheio { background:var(--err); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .link { background:none; border:0; color:#2F6FB3; padding:0; font-size:14px; text-decoration:underline; }
+  .regra { font-size:13px; color:var(--muted); margin-top:10px; }
+  .aviso { padding:10px 12px; border-radius:8px; font-size:14px; margin:10px 0; }
+  .aviso.info { background:#eef3f9; } .aviso.ok { background:#E3F2E9; color:#1d5e3a; } .aviso.err { background:#FBE5E2; color:#8a2a1f; } .aviso.warn { background:#FDF1DC; color:#7a5214; }
+  table { width:100%; border-collapse:collapse; }
+  th { background:var(--navy); color:#fff; font-size:12.5px; padding:8px 6px; text-align:center; position:sticky; top:0; z-index:1; }
+  th.esq, td.esq { text-align:left; }
+  td { border-bottom:1px solid var(--line); padding:6px; text-align:center; }
+  tr:nth-child(even) td { background:#fafbfc; }
+  td .ra { color:var(--muted); font-size:12px; }
+  td .tag { font-size:11px; color:var(--warn); }
+  td input { width:78px; text-align:center; padding:7px 4px; }
+  td input.bad { border-color:var(--err); background:#FBE5E2; }
+  td.final { font-weight:700; font-size:16px; color:var(--navy); }
+  tr.falta td { background:#FDF1DC !important; }
+  td.vazio { color:#b9bfc8; }
+  .barra { position:sticky; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; box-shadow:0 -2px 8px rgba(0,0,0,.05); }
+  .barra .info { font-size:14px; color:var(--muted); }
+  .acoes { display:flex; gap:8px; flex-wrap:wrap; }
+  details summary { cursor:pointer; font-weight:600; color:var(--navy); }
+  .oculto { display:none !important; }
+  .carregando { color:var(--muted); font-style:italic; }
+  .abas { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .abas button { background:#fff; color:var(--navy); font-size:14px; padding:8px 14px; }
+  .abas button.ativa { background:var(--navy); color:#fff; }
+  .topo { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .topo .regra { margin:0; }
+  .turmas { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:14px; }
+  .turma h3 { margin:0 0 2px; font-size:16px; color:var(--navy); }
+  .disc { border-top:1px solid var(--line); padding:9px 0; cursor:pointer; }
+  .disc:hover { background:#f7f9fc; }
+  .disc b { font-size:14px; }
+  .disc .meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .bar { height:7px; background:#e8ecf1; border-radius:4px; margin-top:6px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--ok); }
+  .bar i.meio { background:var(--warn); }
+  .num { font-size:26px; font-weight:700; color:var(--navy); }
+  .kpis { display:flex; gap:18px; flex-wrap:wrap; margin:8px 0 4px; }
+  .kpis div { font-size:12px; color:var(--muted); }
+  .resultado { padding:9px 10px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .resultado:hover { background:#f7f9fc; }
+  .boletim th { font-size:11.5px; min-width:70px; }
+  .boletim td { font-size:13px; }
+  .modal { position:fixed; inset:0; background:rgba(20,30,45,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .modal .caixa { background:#fff; border-radius:12px; max-width:440px; width:100%; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .modal h3 { margin:0 0 8px; font-size:18px; }
+  .modal p { margin:0 0 16px; font-size:14.5px; line-height:1.45; }
+  .modal .acoes { justify-content:flex-end; }
+  @media (max-width:600px) {
+    main { padding:10px; } .card { padding:12px; }
+    header h1 { font-size:16px; }
+    td input { width:52px; padding:6px 2px; } th, td { font-size:12.5px; padding:5px 3px; }
+    td.final { font-size:14px; } .tipos label { width:100%; }
+  }
+  @media print {
+    header, .card.form, .barra, details, .noprint, .abas, .modal { display:none !important; }
+    body { background:#fff; } .card { border:0; } main { max-width:none; padding:0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Lançamento da AV2 · Avaliação Integrativa 2026.2</h1>
+    <p>Curso de Direito · UNG Itaquaquecetuba · 4º e 6º períodos</p>
+  </div>
+  <button id="btnAdmin" class="noprint">Área do administrador</button>
+</header>
+
+<main id="telaProf">
+  <div class="card form" id="formCard">
+    <div class="grid">
+      <div id="boxCodigo" class="oculto"><label for="codigo">Código de acesso</label><input id="codigo" autocomplete="off"></div>
+      <div><label for="professor">Seu nome (professor)</label><input id="professor" placeholder="Ex.: Arthur Melo" autocomplete="name"></div>
+      <div><label for="turma">Turma</label><select id="turma"><option value="">Carregando…</option></select></div>
+      <div><label for="disciplina">Disciplina</label><input id="disciplina" list="listaDisc" placeholder="Digite o nome da disciplina" autocomplete="off"><datalist id="listaDisc"></datalist></div>
+    </div>
+    <div style="margin-top:14px">
+      <label>Tipo da disciplina</label>
+      <div class="tipos" id="tipos"></div>
+      <div class="regra" id="regra"></div>
+    </div>
+    <div style="margin-top:14px"><button id="abrir">Abrir lista da turma</button></div>
+    <div id="msgForm"></div>
+  </div>
+
+  <div class="card oculto" id="listaCard">
+    <div id="cabLista"></div>
+    <div id="msgLista"></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr id="cabTabela"></tr></thead>
+        <tbody id="corpo"></tbody>
+      </table>
+    </div>
+    <details class="noprint" style="margin-top:14px">
+      <summary>Incluir aluno que não fez a Integrativa</summary>
+      <p class="regra">Use só para aluno da turma que não aparece na lista. Ele entra com Integrativa 0,0.</p>
+      <div class="grid">
+        <div><label for="novoNome">Nome completo</label><input id="novoNome"></div>
+        <div><label for="novoRa">RA</label><input id="novoRa" inputmode="numeric"></div>
+        <div style="align-self:end"><button class="sec" id="incluir">Incluir na turma</button></div>
+      </div>
+      <div id="msgIncluir"></div>
+    </details>
+  </div>
+</main>
+
+<div class="barra oculto" id="barra">
+  <div class="info" id="status"></div>
+  <div class="acoes">
+    <button class="sec" id="cancelar" title="Sai desta lista sem salvar o que foi digitado">Cancelar</button>
+    <button class="perigo" id="apagar" title="Apaga as notas que você lançou nesta turma e disciplina">Apagar minhas notas</button>
+    <button class="sec" id="copiar" title="Copia nome, RA e nota AV2 para colar em outra planilha">Copiar notas</button>
+    <button class="sec" id="imprimir">Imprimir</button>
+    <button id="salvar">Salvar notas</button>
+  </div>
+</div>
+
+<main id="telaAdmin" class="oculto">
+  <div class="card noprint" id="loginCard" style="max-width:440px; margin:20px auto">
+    <h2 style="margin:0 0 6px; font-size:18px">Área do administrador</h2>
+    <p class="regra" style="margin:0 0 12px">Veja todas as notas lançadas, por turma, disciplina ou aluno.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password">
+    <div style="margin-top:12px; display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+      <button id="entrar">Entrar</button>
+      <button class="link" id="esqueci">Esqueci a senha</button>
+    </div>
+    <div id="msgLogin"></div>
+  </div>
+
+  <div id="painel" class="oculto">
+    <div class="topo noprint">
+      <div class="abas" id="abas">
+        <button data-aba="geral" class="ativa">Visão geral</button>
+        <button data-aba="disc">Turma e disciplina</button>
+        <button data-aba="boletim">Boletim da turma</button>
+        <button data-aba="aluno">Buscar aluno</button>
+      </div>
+      <div class="acoes">
+        <span class="regra" id="geradoEm"></span>
+        <button class="sec" id="atualizar">Atualizar</button>
+        <button class="sec" id="sair">Sair</button>
+      </div>
+    </div>
+    <div id="msgAdmin"></div>
+
+    <section id="sec-geral"></section>
+
+    <section id="sec-disc" class="oculto">
+      <div class="card noprint">
+        <div class="grid">
+          <div><label for="admTurma">Turma</label><select id="admTurma"></select></div>
+          <div><label for="admDisc">Disciplina</label><select id="admDisc"></select></div>
+        </div>
+      </div>
+      <div class="card" id="discConteudo"></div>
+    </section>
+
+    <section id="sec-boletim" class="oculto">
+      <div class="card noprint">
+        <div class="grid"><div><label for="bolTurma">Turma</label><select id="bolTurma"></select></div></div>
+      </div>
+      <div class="card" id="bolConteudo"></div>
+    </section>
+
+    <section id="sec-aluno" class="oculto">
+      <div class="card noprint">
+        <label for="busca">Nome ou RA do aluno</label>
+        <input id="busca" placeholder="Digite parte do nome ou o RA" autocomplete="off">
+        <div id="resultados" style="margin-top:8px"></div>
+      </div>
+      <div class="card oculto" id="ficha"></div>
+    </section>
+  </div>
+</main>
+
+<div class="modal oculto" id="modal">
+  <div class="caixa">
+    <h3 id="modalTitulo"></h3>
+    <p id="modalTexto"></p>
+    <div class="acoes">
+      <button class="sec" id="modalNao">Cancelar</button>
+      <button id="modalSim">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Conversa com o Google Apps Script sem usar a conta Google do navegador (credentials: 'omit').
+// Assim o app abre em qualquer navegador, mesmo com várias contas Google logadas.
+const API_URL = 'https://script.google.com/macros/s/AKfycbwaApqPpvV0vv5BnBps71xpqWqM91nrGIilCg5E87RUd58zlaLK5G_N81c42rOfayQqBw/exec';
+window.google = { script: { get run() { return chamada(); } } };
+function chamada() {
+  const h = {};
+  const p = new Proxy({}, { get: (_, k) => {
+    if (k === 'withSuccessHandler') return f => { h.s = f; return p; };
+    if (k === 'withFailureHandler') return f => { h.f = f; return p; };
+    return (...args) => {
+      fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: k, args: args }) })
+        .then(r => r.json())
+        .then(r => r.ok ? (h.s && h.s(r.dados)) : (h.f && h.f(new Error(r.erro))))
+        .catch(() => h.f && h.f(new Error('Sem conexão com o servidor. Verifique a internet e tente de novo.')));
+    };
+  } });
+  return p;
+}
+</script>
+<script>
+let INI = null, ATUAL = null, alterado = false;
+let ADM = null, SENHA = '', abaAtual = 'geral';
+const $ = id => document.getElementById(id);
+const fmt = x => (x === null || x === undefined || x === '' || isNaN(x)) ? '—' : (Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+const lerNum = v => { v = String(v || '').trim().replace(',', '.'); return v === '' ? null : Number(v); };
+const tipoSel = () => (document.querySelector('input[name=tipo]:checked') || {}).value || '';
+const regraDo = k => INI.tipos.find(t => t.chave === k);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const temNota = a => a.prova != null || a.atividade != null;
+
+function msg(el, texto, tipo) { $(el).innerHTML = texto ? `<div class="aviso ${tipo || 'info'}">${texto}</div>` : ''; }
+function erro(el) { return e => { msg(el, esc(e.message || e), 'err'); travar(false); }; }
+function travar(s) { ['abrir', 'salvar', 'incluir', 'apagar', 'cancelar'].forEach(id => $(id).disabled = s); }
+
+// Caixa de confirmação ("Tem certeza?").
+function confirmar(titulo, texto, rotuloSim, perigo) {
+  const soOk = rotuloSim === 'OK' && perigo === false;
+  return new Promise(res => {
+    setTimeout(() => $('modalNao').classList.toggle('oculto', soOk), 0);
+    $('modalTitulo').textContent = titulo; $('modalTexto').innerHTML = texto;
+    $('modalSim').textContent = rotuloSim || 'Confirmar';
+    $('modalSim').className = perigo ? 'perigo cheio' : '';
+    $('modal').classList.remove('oculto');
+    $('modalNao').classList.remove('oculto');
+    const fim = v => { $('modal').classList.add('oculto'); $('modalSim').onclick = $('modalNao').onclick = null; res(v); };
+    $('modalSim').onclick = () => fim(true); $('modalNao').onclick = () => fim(false);
+  });
+}
+
+// Aviso no meio da tela, com um botão só (OK).
+function avisar(titulo, texto) {
+  return confirmar(titulo, texto, 'OK', false).then(() => true).finally(() => $('modalNao').classList.remove('oculto'));
+}
+
+// ================================================================ professor
+
+google.script.run.withSuccessHandler(ini => {
+  INI = ini;
+  $('turma').innerHTML = '<option value="">Escolha a turma</option>' + ini.turmas.map(t => `<option value="${esc(t.codigo)}">${esc(t.nome)} (${esc(t.codigo)})</option>`).join('');
+  $('tipos').innerHTML = ini.tipos.map(t => `<label><input type="radio" name="tipo" value="${t.chave}"> ${esc(t.nome)}</label>`).join('');
+  document.querySelectorAll('input[name=tipo]').forEach(r => r.addEventListener('change', mudouTipo));
+  if (ini.pedeCodigo) $('boxCodigo').classList.remove('oculto');
+  $('professor').value = localStorage.getItem('av2_prof') || '';
+  $('codigo').value = localStorage.getItem('av2_cod') || '';
+}).withFailureHandler(erro('msgForm')).getInicio();
+
+$('turma').addEventListener('change', () => {
+  const l = (INI.disciplinas[$('turma').value] || []);
+  $('listaDisc').innerHTML = l.map(d => `<option value="${esc(d.nome)}">`).join('');
+});
+$('disciplina').addEventListener('change', () => {
+  const d = (INI.disciplinas[$('turma').value] || []).find(x => norm(x.nome) === norm($('disciplina').value));
+  if (d && d.tipo) marcarTipo(d.tipo);
+});
+
+function marcarTipo(k) {
+  const r = document.querySelector(`input[name=tipo][value="${k}"]`);
+  if (r) { r.checked = true; mudouTipo(); }
+}
+
+function mudouTipo() {
+  document.querySelectorAll('.tipos label').forEach(l => l.classList.toggle('sel', l.querySelector('input').checked));
+  const t = regraDo(tipoSel());
+  $('regra').innerHTML = t ? `Nota AV2 = prova (até ${fmt(t.prova)}) + Avaliação Integrativa (até 5)` + (t.atividade ? ` + atividade das aulas nacionais (até ${fmt(t.atividade)}; 2 encontros de 0,25)` : '') + ' = até 10.' : '';
+  if (ATUAL) { desenhar(); alterado = true; calcular(); }
+}
+
+$('abrir').addEventListener('click', async () => {
+  const prof = $('professor').value.trim(), turma = $('turma').value, disc = $('disciplina').value.replace(/\s+/g, ' ').trim();
+  if (!prof || !turma || !disc) return msg('msgForm', 'Preencha seu nome, a turma e a disciplina.', 'err');
+  if (alterado && !(await confirmar('Abrir outra lista?', 'Há notas digitadas e não salvas na lista aberta. Elas serão descartadas.', 'Descartar e abrir', true))) return;
+  localStorage.setItem('av2_prof', prof); localStorage.setItem('av2_cod', $('codigo').value.trim());
+  carregarLista(turma, disc);
+});
+
+function carregarLista(turma, disc, aviso) {
+  msg('msgForm', '<span class="carregando">Carregando a lista…</span>'); travar(true);
+  google.script.run.withSuccessHandler(r => {
+    travar(false); msg('msgForm', ''); ATUAL = r; alterado = false;
+    if (r.tipoSalvo) marcarTipo(r.tipoSalvo);
+    if (!tipoSel()) { fecharLista(); return msg('msgForm', 'Escolha o tipo da disciplina e clique em "Abrir lista" de novo.', 'warn'); }
+    $('listaCard').classList.remove('oculto'); $('barra').classList.remove('oculto');
+    desenhar(); alterado = false; calcular();
+    if (aviso) msg('msgLista', aviso, 'ok');
+    $('listaCard').scrollIntoView({ behavior: 'smooth' });
+  }).withFailureHandler(erro('msgForm')).getTurma($('codigo').value.trim(), turma, disc);
+}
+
+function fecharLista() {
+  ATUAL = null; alterado = false;
+  $('listaCard').classList.add('oculto'); $('barra').classList.add('oculto');
+  $('corpo').innerHTML = '';
+}
+
+function desenhar() {
+  const t = regraDo(tipoSel()), r = ATUAL, nomeTurma = $('turma').selectedOptions[0].textContent;
+  $('cabLista').innerHTML = `<h2 style="margin:0 0 4px;font-size:17px">${esc(r.disciplina)} · ${esc(nomeTurma)}</h2>
+    <div class="regra">${esc(t.nome)} · ${r.alunos.length} alunos</div>`;
+  const quem = [...new Set(r.alunos.filter(temNota).map(a => a.professor).filter(Boolean))];
+  msg('msgLista', r.jaSalvo ? `Esta disciplina já tem notas salvas${quem.length ? ' por <b>' + quem.map(esc).join(', ') + '</b>' : ''}${r.atualizado ? ' (última em ' + r.atualizado + ')' : ''}. Elas aparecem abaixo; ao salvar, você atualiza.` : '', 'info');
+  $('cabTabela').innerHTML = '<th>#</th><th class="esq">Aluno</th><th>Integrativa<br>(até 5)</th>' +
+    `<th>Prova<br>(até ${fmt(t.prova)})</th>` + (t.atividade ? `<th>Ativ. nacional<br>(até ${fmt(t.atividade)})</th>` : '') + '<th>Nota AV2<br>para lançar</th>';
+  $('corpo').innerHTML = r.alunos.map((a, i) => `<tr data-i="${i}">
+    <td>${i + 1}</td>
+    <td class="esq">${esc(a.nome)}<br><span class="ra">RA ${esc(a.ra)}</span>${a.incluido || String(a.situacao).indexOf('Não fez') === 0 ? ' <span class="tag">· não fez a Integrativa</span>' : ''}</td>
+    <td>${fmt(a.integrativa)}</td>
+    <td><input class="p" inputmode="decimal" value="${a.prova == null ? '' : fmt(a.prova)}" aria-label="Prova de ${esc(a.nome)}"></td>
+    ${t.atividade ? `<td><input class="a" inputmode="decimal" value="${a.atividade == null ? '' : fmt(a.atividade)}" aria-label="Atividade nacional de ${esc(a.nome)}"></td>` : ''}
+    <td class="final">—</td></tr>`).join('');
+  $('corpo').querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', () => { alterado = true; calcular(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); proximo(inp); } });
+  });
+  calcular();
+}
+
+function proximo(inp) {
+  const todos = [...$('corpo').querySelectorAll('input.' + inp.className.split(' ')[0])];
+  const n = todos[todos.indexOf(inp) + 1]; if (n) n.focus();
+}
+
+function linhaValores(tr) {
+  const t = regraDo(tipoSel()), a = ATUAL.alunos[tr.dataset.i];
+  const p = lerNum(tr.querySelector('input.p').value);
+  const ia = tr.querySelector('input.a'), at = ia ? lerNum(ia.value) : null;
+  const pOk = p === null || (!isNaN(p) && p >= 0 && p <= t.prova);
+  const aOk = at === null || (!isNaN(at) && at >= 0 && at <= t.atividade);
+  return { a, p, at, pOk, aOk, nota: (p !== null && pOk && aOk) ? Math.round((p + a.integrativa + (at || 0)) * 100) / 100 : null };
+}
+
+function calcular() {
+  if (!ATUAL) return 0;
+  let n = 0, soma = 0, ruins = 0;
+  $('corpo').querySelectorAll('tr').forEach(tr => {
+    const v = linhaValores(tr);
+    tr.querySelector('input.p').classList.toggle('bad', !v.pOk);
+    const ia = tr.querySelector('input.a'); if (ia) ia.classList.toggle('bad', !v.aOk);
+    if (!v.pOk || !v.aOk) ruins++;
+    tr.querySelector('td.final').textContent = fmt(v.nota);
+    if (v.nota !== null) { n++; soma += v.nota; }
+  });
+  $('status').innerHTML = `${n} de ${ATUAL.alunos.length} com nota` + (n ? ` · média ${fmt(soma / n)}` : '') +
+    (ruins ? ` · <b style="color:var(--err)">${ruins} nota(s) acima do máximo</b>` : '') + (alterado ? ' · <b>não salvo</b>' : '');
+  return ruins;
+}
+
+$('salvar').addEventListener('click', () => {
+  if (calcular()) return msg('msgLista', 'Corrija as notas marcadas em vermelho (acima do máximo) antes de salvar.', 'err');
+  const prof = $('professor').value.trim();
+  if (!prof) return msg('msgLista', 'Preencha o seu nome no alto da página antes de salvar.', 'err');
+  const vals = [...$('corpo').querySelectorAll('tr')].map(linhaValores);
+  travar(true); $('status').textContent = 'Salvando…';
+  google.script.run.withSuccessHandler(r => {
+    travar(false); alterado = false;
+    vals.forEach(v => {
+      const mudou = v.p !== v.a.prova || v.at !== v.a.atividade;
+      v.a.prova = v.p; v.a.atividade = v.at;
+      if (mudou) v.a.professor = temNota(v.a) ? prof : '';
+    });
+    ATUAL.jaSalvo = ATUAL.alunos.some(temNota);
+    calcular();
+    msg('msgLista', r.gravados ? `Notas salvas: ${r.gravados} aluno(s) em ${r.quando}. Pode lançar a coluna "Nota AV2" na plataforma.` : 'Nada mudou desde o último salvamento.', 'ok');
+    const lst = INI.disciplinas[ATUAL.turma] = INI.disciplinas[ATUAL.turma] || [];
+    if (!lst.some(d => norm(d.nome) === norm(ATUAL.disciplina))) lst.push({ nome: ATUAL.disciplina, tipo: tipoSel() });
+  }).withFailureHandler(e => { erro('msgLista')(e); calcular(); }).salvar({
+    codigo: $('codigo').value.trim(), professor: prof, turma: ATUAL.turma,
+    disciplina: ATUAL.disciplina, tipo: tipoSel(), notas: vals.map(v => ({ ra: v.a.ra, prova: v.p, atividade: v.at }))
+  });
+});
+
+$('cancelar').addEventListener('click', async () => {
+  if (alterado && !(await confirmar('Cancelar o lançamento?', 'O que foi digitado e <b>não foi salvo</b> será descartado. As notas já salvas continuam como estão.', 'Sim, cancelar', true))) return;
+  fecharLista();
+  msg('msgForm', 'Lançamento cancelado. Nada do que não foi salvo ficou gravado.', 'info');
+  $('formCard').scrollIntoView({ behavior: 'smooth' });
+});
+
+$('apagar').addEventListener('click', async () => {
+  const prof = $('professor').value.trim();
+  if (!prof) return avisar('Informe seu nome', 'Preencha o seu nome no alto da página. Só é possível apagar as notas lançadas com o seu nome.');
+  const salvas = ATUAL.alunos.filter(a => a.professor);
+  const minhas = salvas.filter(a => norm(a.professor) === norm(prof));
+  const nomeTurma = $('turma').selectedOptions[0].textContent;
+  if (!minhas.length) {
+    if (alterado) {
+      if (!(await confirmar('Limpar o que foi digitado?', `Você ainda não salvou nenhuma nota em <b>${esc(ATUAL.disciplina)}</b>. As notas digitadas nesta tela serão apagadas.`, 'Limpar', true))) return;
+      desenhar(); alterado = false; calcular();
+      return avisar('Pronto', 'As notas digitadas foram apagadas. Nada foi gravado.');
+    }
+    const outros = [...new Set(salvas.map(a => a.professor))];
+    return avisar('Nada para apagar', `Não há notas salvas por <b>${esc(prof)}</b> em <b>${esc(ATUAL.disciplina)}</b> · ${esc(nomeTurma)}.` +
+      (outros.length ? `<br><br>As notas salvas nesta disciplina foram lançadas por <b>${outros.map(esc).join(', ')}</b>. Só quem lançou pode apagar (o nome precisa ser o mesmo).` : ''));
+  }
+  const ok = await confirmar('Tem certeza?', `Serão apagadas <b>${minhas.length} nota(s)</b> que você lançou em <b>${esc(ATUAL.disciplina)}</b> · ${esc(nomeTurma)}.` +
+    (salvas.length > minhas.length ? `<br>As ${salvas.length - minhas.length} nota(s) lançadas por outros professores não serão apagadas.` : '') +
+    (alterado ? '<br>O que foi digitado e não salvo também será descartado.' : '') +
+    '<br><br>Esta ação não pode ser desfeita por você.', 'Apagar notas', true);
+  if (!ok) return;
+  travar(true); $('status').textContent = 'Apagando…';
+  google.script.run.withSuccessHandler(r => {
+    travar(false); alterado = false;
+    carregarLista(ATUAL.turma, ATUAL.disciplina, `${r.apagadas} nota(s) apagada(s).`);
+    avisar('Pronto', `${r.apagadas} nota(s) apagada(s). Fica registrado no histórico.`);
+  }).withFailureHandler(e => { travar(false); avisar('Não foi possível apagar', esc(e.message || e)); }).apagarMinhas($('codigo').value.trim(), prof, ATUAL.turma, ATUAL.disciplina);
+});
+
+$('incluir').addEventListener('click', async () => {
+  const nome = $('novoNome').value.trim(), ra = $('novoRa').value.trim();
+  if (!nome || !ra) return msg('msgIncluir', 'Informe nome e RA.', 'err');
+  if (alterado && !(await confirmar('Incluir aluno?', 'Salve as notas antes de incluir o aluno, senão o que foi digitado e não salvo se perde.', 'Incluir mesmo assim', true))) return;
+  travar(true);
+  google.script.run.withSuccessHandler(() => {
+    $('novoNome').value = ''; $('novoRa').value = ''; alterado = false;
+    msg('msgIncluir', `${esc(nome)} incluído(a).`, 'ok');
+    carregarLista(ATUAL.turma, ATUAL.disciplina);
+  }).withFailureHandler(erro('msgIncluir')).incluirAluno($('codigo').value.trim(), ATUAL.turma, nome, ra, $('professor').value.trim());
+});
+
+$('copiar').addEventListener('click', () => {
+  const linhas = [...$('corpo').querySelectorAll('tr')].map(tr => { const v = linhaValores(tr); return [v.a.nome, v.a.ra, fmt(v.nota).replace('—', '')].join('\t'); });
+  copiarTexto('Aluno\tRA\tNota AV2\n' + linhas.join('\n'), 'msgLista');
+});
+$('imprimir').addEventListener('click', () => window.print());
+window.addEventListener('beforeunload', e => { if (alterado) { e.preventDefault(); e.returnValue = ''; } });
+
+function copiarTexto(txt, el) {
+  const ok = () => msg(el, 'Copiado. Cole numa planilha (Ctrl+V).', 'ok');
+  navigator.clipboard.writeText(txt).then(ok, () => {
+    const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok();
+  });
+}
+
+// ================================================================ administrador
+
+let modoAdmin = false;
+$('btnAdmin').addEventListener('click', async () => {
+  if (modoAdmin) {
+    modoAdmin = false; $('btnAdmin').textContent = 'Área do administrador';
+    $('telaAdmin').classList.add('oculto'); $('telaProf').classList.remove('oculto');
+    if (ATUAL) $('barra').classList.remove('oculto');
+    return;
+  }
+  if (alterado && !(await confirmar('Sair do lançamento?', 'Há notas digitadas e não salvas. Elas serão descartadas.', 'Descartar e sair', true))) return;
+  if (ATUAL) fecharLista();
+  modoAdmin = true; $('btnAdmin').textContent = 'Voltar ao lançamento';
+  $('telaProf').classList.add('oculto'); $('barra').classList.add('oculto'); $('telaAdmin').classList.remove('oculto');
+  SENHA = sessionStorage.getItem('av2_adm') || '';
+  if (SENHA) carregarAdmin(); else mostrarLogin();
+});
+
+function mostrarLogin(texto) {
+  $('painel').classList.add('oculto'); $('loginCard').classList.remove('oculto');
+  msg('msgLogin', texto || '', 'err'); $('senha').value = ''; $('senha').focus();
+}
+
+$('entrar').addEventListener('click', () => { SENHA = $('senha').value.trim(); if (SENHA) carregarAdmin(true); });
+$('senha').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrar').click(); });
+$('esqueci').addEventListener('click', () => {
+  $('esqueci').disabled = true; msg('msgLogin', '<span class="carregando">Enviando…</span>', 'info');
+  google.script.run.withSuccessHandler(email => {
+    $('esqueci').disabled = false;
+    msg('msgLogin', `A senha foi enviada para o e-mail do administrador (${esc(email)}). Confira também a caixa de spam.`, 'ok');
+  }).withFailureHandler(e => { $('esqueci').disabled = false; msg('msgLogin', esc(e.message || e), 'err'); }).lembrarSenha();
+});
+$('sair').addEventListener('click', () => { SENHA = ''; ADM = null; sessionStorage.removeItem('av2_adm'); mostrarLogin(); });
+$('atualizar').addEventListener('click', () => carregarAdmin());
+
+function carregarAdmin(doLogin) {
+  if (doLogin) msg('msgLogin', '<span class="carregando">Entrando…</span>', 'info');
+  else msg('msgAdmin', '<span class="carregando">Carregando…</span>', 'info');
+  google.script.run.withSuccessHandler(d => {
+    sessionStorage.setItem('av2_adm', SENHA);
+    ADM = preparar(d);
+    $('loginCard').classList.add('oculto'); $('painel').classList.remove('oculto');
+    msg('msgLogin', ''); msg('msgAdmin', '');
+    $('geradoEm').textContent = 'Dados de ' + d.gerado;
+    preencherSelects(); mostrarAba(abaAtual);
+  }).withFailureHandler(e => { SENHA = ''; sessionStorage.removeItem('av2_adm'); mostrarLogin(e.message || String(e)); }).adminDados(SENHA);
+}
+
+// Organiza os lançamentos: turma → disciplina → RA, sem nenhum filtro manual.
+function preparar(d) {
+  const nomeTurma = {}; d.turmas.forEach(t => nomeTurma[t.codigo] = t.nome);
+  const alunos = {}; d.turmas.forEach(t => alunos[t.codigo] = []);
+  d.alunos.forEach(a => (alunos[a.turma] = alunos[a.turma] || []).push(a));
+  const disc = {};
+  d.lanc.forEach(l => {
+    const T = disc[l.turma] = disc[l.turma] || {};
+    const k = norm(l.disciplina);
+    const D = T[k] = T[k] || { chave: k, nome: l.disciplina, tipo: l.tipo, profs: new Set(), porRa: {}, ultima: '', ordem: '' };
+    D.profs.add(l.professor);
+    D.porRa[l.ra] = l;
+    if (l.ordem >= D.ordem) { D.ordem = l.ordem; D.ultima = l.quando; D.nome = l.disciplina; D.tipo = l.tipo; }
+  });
+  const lista = t => Object.values(disc[t] || {}).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  return { turmas: d.turmas, nomeTurma, alunos, disc, lista, todos: d.alunos };
+}
+
+function preencherSelects() {
+  const ops = ADM.turmas.map(t => `<option value="${esc(t.codigo)}">${esc(t.nome)}</option>`).join('');
+  ['admTurma', 'bolTurma'].forEach(id => { const v = $(id).value; $(id).innerHTML = ops; if (v) $(id).value = v; });
+  preencherDisc();
+}
+function preencherDisc(escolher) {
+  const l = ADM.lista($('admTurma').value), v = escolher || $('admDisc').value;
+  $('admDisc').innerHTML = l.length ? l.map(d => `<option value="${esc(d.chave)}">${esc(d.nome)}</option>`).join('') : '<option value="">Nenhuma disciplina lançada</option>';
+  if (v && l.some(d => d.chave === v)) $('admDisc').value = v;
+}
+$('admTurma').addEventListener('change', () => { preencherDisc(); desenharDisc(); });
+$('admDisc').addEventListener('change', desenharDisc);
+$('bolTurma').addEventListener('change', desenharBoletim);
+$('busca').addEventListener('input', buscar);
+document.querySelectorAll('#abas button').forEach(b => b.addEventListener('click', () => mostrarAba(b.dataset.aba)));
+
+function mostrarAba(a) {
+  abaAtual = a;
+  document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('ativa', b.dataset.aba === a));
+  ['geral', 'disc', 'boletim', 'aluno'].forEach(x => $('sec-' + x).classList.toggle('oculto', x !== a));
+  ({ geral: desenharGeral, disc: desenharDisc, boletim: desenharBoletim, aluno: buscar })[a]();
+}
+
+const pct = (n, t) => t ? Math.round(100 * n / t) : 0;
+const barra = p => `<div class="bar"><i class="${p < 100 ? 'meio' : ''}" style="width:${p}%"></i></div>`;
+const comNota = (D, alunos) => alunos.filter(a => D.porRa[a.ra] && D.porRa[a.ra].nota != null).length;
+
+function desenharGeral() {
+  $('sec-geral').innerHTML = '<div class="turmas">' + ADM.turmas.map(t => {
+    const al = ADM.alunos[t.codigo] || [], l = ADM.lista(t.codigo);
+    return `<div class="card turma">
+      <h3>${esc(t.nome)}</h3><div class="regra" style="margin:0">${esc(t.codigo)} · ${al.length} alunos · ${l.length} disciplina(s) lançada(s)</div>
+      ${l.length ? l.map(D => { const n = comNota(D, al), p = pct(n, al.length);
+        return `<div class="disc" data-t="${esc(t.codigo)}" data-d="${esc(D.chave)}">
+          <b>${esc(D.nome)}</b> <span class="regra">· ${n}/${al.length} alunos com nota (${p}%)</span>
+          <div class="meta">${esc([...D.profs].join(', '))} · ${esc(D.tipo)} · última atualização ${esc(D.ultima)}</div>${barra(p)}</div>`; }).join('')
+        : '<p class="regra">Nenhuma disciplina lançada ainda.</p>'}
+    </div>`;
+  }).join('') + '</div>';
+  document.querySelectorAll('#sec-geral .disc').forEach(el => el.addEventListener('click', () => {
+    $('admTurma').value = el.dataset.t; preencherDisc(el.dataset.d); mostrarAba('disc');
+  }));
+}
+
+function desenharDisc() {
+  const t = $('admTurma').value, D = (ADM.disc[t] || {})[$('admDisc').value], al = ADM.alunos[t] || [];
+  if (!D) { $('discConteudo').innerHTML = '<p class="regra">Nenhuma disciplina lançada nesta turma ainda.</p>'; return; }
+  const nac = /Nacional/.test(D.tipo);
+  const linhas = al.map((a, i) => {
+    const l = D.porRa[a.ra], sem = !l || l.nota == null;
+    return `<tr class="${sem ? 'falta' : ''}"><td>${i + 1}</td><td class="esq">${esc(a.nome)}<br><span class="ra">RA ${esc(a.ra)}</span></td>
+      <td>${fmt(a.integrativa)}</td><td>${l ? fmt(l.prova) : '—'}</td>${nac ? `<td>${l ? fmt(l.atividade) : '—'}</td>` : ''}
+      <td class="final">${sem ? '<span style="color:var(--warn);font-size:13px">sem nota</span>' : fmt(l.nota)}</td>
+      <td class="esq" style="font-size:12px;color:var(--muted)">${l ? esc(l.professor) + '<br>' + esc(l.quando) : ''}</td></tr>`;
+  });
+  const notas = al.map(a => D.porRa[a.ra]).filter(l => l && l.nota != null).map(l => l.nota);
+  const media = notas.length ? notas.reduce((s, x) => s + x, 0) / notas.length : null;
+  $('discConteudo').innerHTML = `
+    <div class="topo"><div><h2 style="margin:0;font-size:18px">${esc(D.nome)} · ${esc(ADM.nomeTurma[t])}</h2>
+      <div class="regra" style="margin:2px 0 0">${esc(D.tipo)} · ${esc([...D.profs].join(', '))} · última atualização ${esc(D.ultima)}</div></div>
+      <div class="acoes noprint"><button class="sec" id="copDisc">Copiar</button><button class="sec" onclick="window.print()">Imprimir</button></div></div>
+    <div class="kpis"><div><span class="num">${notas.length}/${al.length}</span><br>alunos com nota</div>
+      <div><span class="num">${fmt(media)}</span><br>média da AV2</div><div><span class="num">${al.length - notas.length}</span><br>sem nota</div></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th class="esq">Aluno</th><th>Integrativa</th><th>Prova</th>${nac ? '<th>Ativ. nacional</th>' : ''}<th>Nota AV2</th><th class="esq">Lançado por</th></tr></thead>
+    <tbody>${linhas.join('')}</tbody></table></div>`;
+  $('copDisc').onclick = () => copiarTexto('Aluno\tRA\tIntegrativa\tProva\tNota AV2\n' + al.map(a => {
+    const l = D.porRa[a.ra]; return [a.nome, a.ra, fmt(a.integrativa), l ? fmt(l.prova) : '', l && l.nota != null ? fmt(l.nota) : ''].join('\t').replace(/—/g, '');
+  }).join('\n'), 'msgAdmin');
+}
+
+function desenharBoletim() {
+  const t = $('bolTurma').value, al = ADM.alunos[t] || [], l = ADM.lista(t);
+  if (!l.length) { $('bolConteudo').innerHTML = `<p class="regra">Nenhuma disciplina lançada em ${esc(ADM.nomeTurma[t] || '')} ainda.</p>`; return; }
+  const cab = '<th>#</th><th class="esq">Aluno</th><th>Integrativa</th>' + l.map(D => `<th title="${esc(D.nome)}">${esc(D.nome)}</th>`).join('');
+  const linhas = al.map((a, i) => `<tr><td>${i + 1}</td><td class="esq">${esc(a.nome)}<br><span class="ra">RA ${esc(a.ra)}</span></td><td>${fmt(a.integrativa)}</td>` +
+    l.map(D => { const x = D.porRa[a.ra]; return x && x.nota != null ? `<td><b>${fmt(x.nota)}</b></td>` : '<td class="vazio">—</td>'; }).join('') + '</tr>');
+  const medias = l.map(D => { const v = al.map(a => D.porRa[a.ra]).filter(x => x && x.nota != null).map(x => x.nota); return v.length ? fmt(v.reduce((s, x) => s + x, 0) / v.length) : '—'; });
+  $('bolConteudo').innerHTML = `
+    <div class="topo"><div><h2 style="margin:0;font-size:18px">Boletim da AV2 · ${esc(ADM.nomeTurma[t])}</h2>
+      <div class="regra" style="margin:2px 0 0">${al.length} alunos · ${l.length} disciplina(s) · "—" = ainda sem nota</div></div>
+      <div class="acoes noprint"><button class="sec" id="copBol">Copiar</button><button class="sec" onclick="window.print()">Imprimir</button></div></div>
+    <div style="overflow-x:auto"><table class="boletim"><thead><tr>${cab}</tr></thead><tbody>${linhas.join('')}
+      <tr><td></td><td class="esq"><b>Média da turma</b></td><td></td>${medias.map(m => `<td><b>${m}</b></td>`).join('')}</tr></tbody></table></div>`;
+  $('copBol').onclick = () => copiarTexto(['Aluno', 'RA', 'Integrativa', ...l.map(D => D.nome)].join('\t') + '\n' + al.map(a =>
+    [a.nome, a.ra, fmt(a.integrativa), ...l.map(D => { const x = D.porRa[a.ra]; return x && x.nota != null ? fmt(x.nota) : ''; })].join('\t')).join('\n'), 'msgAdmin');
+}
+
+function buscar() {
+  const q = norm($('busca').value), dig = $('busca').value.replace(/\D/g, '');
+  if (q.length < 2) { $('resultados').innerHTML = '<p class="regra">Digite pelo menos 2 letras do nome ou números do RA.</p>'; $('ficha').classList.add('oculto'); return; }
+  const r = ADM.todos.filter(a => norm(a.nome).includes(q) || (dig.length >= 3 && a.ra.includes(dig))).slice(0, 30);
+  $('resultados').innerHTML = r.length ? r.map(a => `<div class="resultado" data-ra="${esc(a.ra)}" data-t="${esc(a.turma)}"><b>${esc(a.nome)}</b>
+    <span class="regra">· RA ${esc(a.ra)} · ${esc(ADM.nomeTurma[a.turma])}</span></div>`).join('') : '<p class="regra">Nenhum aluno encontrado.</p>';
+  document.querySelectorAll('.resultado').forEach(el => el.addEventListener('click', () => fichaAluno(el.dataset.t, el.dataset.ra)));
+  if (r.length === 1) fichaAluno(r[0].turma, r[0].ra);
+}
+
+function fichaAluno(t, ra) {
+  const a = (ADM.alunos[t] || []).find(x => x.ra === ra), l = ADM.lista(t);
+  const linhas = l.map(D => { const x = D.porRa[ra], sem = !x || x.nota == null;
+    return `<tr class="${sem ? 'falta' : ''}"><td class="esq">${esc(D.nome)}</td><td style="font-size:12px">${esc(D.tipo)}</td><td>${x ? fmt(x.prova) : '—'}</td><td>${x ? fmt(x.atividade) : '—'}</td>
+      <td class="final">${sem ? '<span style="color:var(--warn);font-size:13px">sem nota</span>' : fmt(x.nota)}</td><td class="esq" style="font-size:12px;color:var(--muted)">${x ? esc(x.professor) + '<br>' + esc(x.quando) : ''}</td></tr>`; });
+  $('ficha').classList.remove('oculto');
+  $('ficha').innerHTML = `<div class="topo"><div><h2 style="margin:0;font-size:18px">${esc(a.nome)}</h2>
+      <div class="regra" style="margin:2px 0 0">RA ${esc(a.ra)} · ${esc(ADM.nomeTurma[t])} · ${a.incluido ? 'não fez a Integrativa (incluído pelo professor)' : esc(a.situacao)}</div></div>
+      <div class="acoes noprint"><button class="sec" onclick="window.print()">Imprimir</button></div></div>
+    <div class="kpis"><div><span class="num">${fmt(a.integrativa)}</span><br>Avaliação Integrativa (até 5)</div>
+      <div><span class="num">${l.filter(D => D.porRa[ra] && D.porRa[ra].nota != null).length}/${l.length}</span><br>disciplinas com nota</div></div>
+    ${l.length ? `<div style="overflow-x:auto"><table><thead><tr><th class="esq">Disciplina</th><th>Tipo</th><th>Prova</th><th>Ativ. nacional</th><th>Nota AV2</th><th class="esq">Lançado por</th></tr></thead><tbody>${linhas.join('')}</tbody></table></div>`
+      : '<p class="regra">Nenhuma disciplina lançada nesta turma ainda.</p>'}`;
+}
+</script>
+</body>
+</html>
