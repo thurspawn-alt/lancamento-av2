@@ -547,7 +547,7 @@ function preparar(d) {
     if (l.ordem >= D.ordem) { D.ordem = l.ordem; D.ultima = l.quando; D.nome = l.disciplina; D.tipo = l.tipo; }
   });
   const lista = t => Object.values(disc[t] || {}).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  return { turmas: d.turmas, nomeTurma, alunos, disc, lista, todos: d.alunos };
+  return { turmas: d.turmas, nomeTurma, alunos, disc, lista, todos: d.alunos, fatores: d.fatores || {} };
 }
 
 function preencherSelects() {
