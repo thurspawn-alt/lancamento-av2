@@ -243,7 +243,7 @@ function chamada() {
 let INI = null, ATUAL = null, alterado = false;
 let ADM = null, SENHA = '', abaAtual = 'geral';
 const NOTA_MAX = 10;
-const notaReal_ = (p, i, a) => (p == null ? null : Math.min(NOTA_MAX, Math.round((p + i + (a || 0)) * 100) / 100));
+const notaReal_ = (p, i, a, f) => (p == null ? null : Math.min(NOTA_MAX, Math.round((p * (f || 1) + i + (a || 0)) * 100) / 100));
 const $ = id => document.getElementById(id);
 const fmt = x => (x === null || x === undefined || x === '' || isNaN(x)) ? '—' : (Math.round(x * 100) / 100).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
 const lerNum = v => { v = String(v || '').trim().replace(',', '.'); return v === '' ? null : Number(v); };
@@ -342,17 +342,17 @@ function desenhar() {
   const fat = !!(r.fator && r.fator !== 1);
   $('cabLista').innerHTML = `<h2 style="margin:0 0 4px;font-size:17px">${esc(r.disciplina)} · ${esc(nomeTurma)}</h2>
     <div class="regra">${esc(t.nome)} · ${r.alunos.length} alunos</div>` +
-    (fat ? `<div class="aviso warn" style="margin:8px 0 0">Esta turma tem o fator ${String(r.fator).replace('.', ',')} na Integrativa. A nota a lançar na plataforma é a <b>corrigida</b>; a <b>real</b> fica ao lado só para conferência. Nenhuma nota passa de ${NOTA_MAX}.</div>` : '');
+    (fat ? `<div class="aviso warn" style="margin:8px 0 0">Esta turma tem o fator ${String(r.fator).replace('.', ',')} na <b>prova da AV2</b> (a Integrativa não muda). A nota a lançar na plataforma é a <b>corrigida</b> (prova x ${String(r.fator).replace('.', ',')} + Integrativa${t.atividade ? ' + atividade' : ''}); a <b>real</b> fica ao lado só para conferência. Nenhuma nota passa de ${NOTA_MAX}.</div>` : '');
   const quem = [...new Set(r.alunos.filter(temNota).map(a => a.professor).filter(Boolean))];
   msg('msgLista', r.jaSalvo ? `Esta disciplina já tem notas salvas${quem.length ? ' por <b>' + quem.map(esc).join(', ') + '</b>' : ''}${r.atualizado ? ' (última em ' + r.atualizado + ')' : ''}. Elas aparecem abaixo; ao salvar, você atualiza.` : '', 'info');
   $('cabTabela').innerHTML = '<th>#</th><th class="esq">Aluno</th>' +
-    (fat ? '<th>Integrativa<br>real</th><th>Integrativa<br>corrigida (x' + String(r.fator).replace('.', ',') + ')</th>' : '<th>Integrativa<br>(até 5)</th>') +
+    '<th>Integrativa<br>(até 5)</th>' +
     `<th>Prova<br>(até ${fmt(t.prova)})</th>` + (t.atividade ? `<th>Ativ. nacional<br>(até ${fmt(t.atividade)})</th>` : '') +
-    (fat ? '<th>Nota AV2<br>real</th><th>Nota AV2 corrigida<br>para lançar</th>' : '<th>Nota AV2<br>para lançar</th>');
+    (fat ? '<th>Nota AV2<br>real</th><th>Nota AV2 corrigida<br>(prova x ' + String(r.fator).replace('.', ',') + ')<br>para lançar</th>' : '<th>Nota AV2<br>para lançar</th>');
   $('corpo').innerHTML = r.alunos.map((a, i) => `<tr data-i="${i}">
     <td>${i + 1}</td>
     <td class="esq">${esc(a.nome)}<br><span class="ra">RA ${esc(a.ra)}</span>${a.incluido || String(a.situacao).indexOf('Não fez') === 0 ? ' <span class="tag">· não fez a Integrativa</span>' : ''}</td>
-    ${fat ? `<td>${fmt(a.integrativaReal)}</td><td>${fmt(a.integrativa)}</td>` : `<td>${fmt(a.integrativa)}</td>`}
+    <td>${fmt(a.integrativa)}</td>
     <td><input class="p" inputmode="decimal" value="${a.prova == null ? '' : fmt(a.prova)}" aria-label="Prova de ${esc(a.nome)}"></td>
     ${t.atividade ? `<td><input class="a" inputmode="decimal" value="${a.atividade == null ? '' : fmt(a.atividade)}" aria-label="Atividade nacional de ${esc(a.nome)}"></td>` : ''}
     ${fat ? '<td class="real">—</td>' : ''}
@@ -377,8 +377,8 @@ function linhaValores(tr) {
   const aOk = at === null || (!isNaN(at) && at >= 0 && at <= t.atividade);
   const ok = p !== null && pOk && aOk;
   return { a, p, at, pOk, aOk,
-    nota: ok ? notaReal_(p, a.integrativa, at) : null,
-    notaReal: ok ? notaReal_(p, a.integrativaReal == null ? a.integrativa : a.integrativaReal, at) : null };
+    nota: ok ? notaReal_(p, a.integrativa, at, ATUAL.fator) : null,
+    notaReal: ok ? notaReal_(p, a.integrativa, at, 1) : null };
 }
 
 function calcular() {
@@ -602,9 +602,9 @@ function desenharDisc() {
   const linhas = al.map((a, i) => {
     const l = D.porRa[a.ra], sem = !l || l.nota == null;
     return `<tr class="${sem ? 'falta' : ''}"><td>${i + 1}</td><td class="esq">${esc(a.nome)}<br><span class="ra">RA ${esc(a.ra)}</span></td>
-      ${fat ? `<td>${fmt(a.integrativaReal)}</td><td>${fmt(a.integrativa)}</td>` : `<td>${fmt(a.integrativa)}</td>`}
+      <td>${fmt(a.integrativa)}</td>
       <td>${l ? fmt(l.prova) : '—'}</td>${nac ? `<td>${l ? fmt(l.atividade) : '—'}</td>` : ''}
-      ${fat ? `<td>${l ? fmt(notaReal_(l.prova, a.integrativaReal, l.atividade)) : '—'}</td>` : ''}
+      ${fat ? `<td>${l ? fmt(notaReal_(l.prova, a.integrativa, l.atividade, 1)) : '—'}</td>` : ''}
       <td class="final">${sem ? '<span style="color:var(--warn);font-size:13px">sem nota</span>' : fmt(l.nota)}</td>
       <td class="esq" style="font-size:12px;color:var(--muted)">${l ? esc(l.professor) + '<br>' + esc(l.quando) : ''}</td></tr>`;
   });
@@ -616,7 +616,7 @@ function desenharDisc() {
       <div class="acoes noprint"><button class="sec" id="copDisc">Copiar</button><button class="sec" onclick="window.print()">Imprimir</button></div></div>
     <div class="kpis"><div><span class="num">${notas.length}/${al.length}</span><br>alunos com nota</div>
       <div><span class="num">${fmt(media)}</span><br>média da AV2${fat ? ' (corrigida)' : ''}</div><div><span class="num">${al.length - notas.length}</span><br>sem nota</div></div>
-    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th class="esq">Aluno</th>${fat ? '<th>Integrativa real</th><th>Integrativa corrigida</th>' : '<th>Integrativa</th>'}<th>Prova</th>${nac ? '<th>Ativ. nacional</th>' : ''}${fat ? '<th>Nota AV2 real</th>' : ''}<th>${fat ? 'Nota AV2 corrigida' : 'Nota AV2'}</th><th class="esq">Lançado por</th></tr></thead>
+    <div style="overflow-x:auto"><table><thead><tr><th>#</th><th class="esq">Aluno</th><th>Integrativa</th><th>Prova</th>${nac ? '<th>Ativ. nacional</th>' : ''}${fat ? '<th>Nota AV2 real</th>' : ''}<th>${fat ? 'Nota AV2 corrigida (prova x 1,4)' : 'Nota AV2'}</th><th class="esq">Lançado por</th></tr></thead>
     <tbody>${linhas.join('')}</tbody></table></div>`;
   $('copDisc').onclick = () => copiarTexto('Aluno\tRA\tIntegrativa\tProva\tNota AV2\n' + al.map(a => {
     const l = D.porRa[a.ra]; return [a.nome, a.ra, fmt(a.integrativa), l ? fmt(l.prova) : '', l && l.nota != null ? fmt(l.nota) : ''].join('\t').replace(/—/g, '');
@@ -655,15 +655,15 @@ function fichaAluno(t, ra) {
   const fat = !!((ADM.fatores || {})[t] && ADM.fatores[t] !== 1);
   const linhas = l.map(D => { const x = D.porRa[ra], sem = !x || x.nota == null;
     return `<tr class="${sem ? 'falta' : ''}"><td class="esq">${esc(D.nome)}</td><td style="font-size:12px">${esc(D.tipo)}</td><td>${x ? fmt(x.prova) : '—'}</td><td>${x ? fmt(x.atividade) : '—'}</td>
-      ${fat ? `<td>${x ? fmt(notaReal_(x.prova, a.integrativaReal, x.atividade)) : '—'}</td>` : ''}
+      ${fat ? `<td>${x ? fmt(notaReal_(x.prova, a.integrativa, x.atividade, 1)) : '—'}</td>` : ''}
       <td class="final">${sem ? '<span style="color:var(--warn);font-size:13px">sem nota</span>' : fmt(x.nota)}</td><td class="esq" style="font-size:12px;color:var(--muted)">${x ? esc(x.professor) + '<br>' + esc(x.quando) : ''}</td></tr>`; });
   $('ficha').classList.remove('oculto');
   $('ficha').innerHTML = `<div class="topo"><div><h2 style="margin:0;font-size:18px">${esc(a.nome)}</h2>
       <div class="regra" style="margin:2px 0 0">RA ${esc(a.ra)} · ${esc(ADM.nomeTurma[t])} · ${a.incluido ? 'não fez a Integrativa (incluído pelo professor)' : esc(a.situacao)}</div></div>
       <div class="acoes noprint"><button class="sec" onclick="window.print()">Imprimir</button></div></div>
-    <div class="kpis"><div><span class="num">${fmt(a.integrativa)}</span><br>Avaliação Integrativa${fat ? ' corrigida (real ' + fmt(a.integrativaReal) + ')' : ' (até 5)'}</div>
+    <div class="kpis"><div><span class="num">${fmt(a.integrativa)}</span><br>Avaliação Integrativa (até 5)</div>
       <div><span class="num">${l.filter(D => D.porRa[ra] && D.porRa[ra].nota != null).length}/${l.length}</span><br>disciplinas com nota</div></div>
-    ${l.length ? `<div style="overflow-x:auto"><table><thead><tr><th class="esq">Disciplina</th><th>Tipo</th><th>Prova</th><th>Ativ. nacional</th>${fat ? '<th>Nota AV2 real</th>' : ''}<th>${fat ? 'Nota AV2 corrigida' : 'Nota AV2'}</th><th class="esq">Lançado por</th></tr></thead><tbody>${linhas.join('')}</tbody></table></div>`
+    ${l.length ? `<div style="overflow-x:auto"><table><thead><tr><th class="esq">Disciplina</th><th>Tipo</th><th>Prova</th><th>Ativ. nacional</th>${fat ? '<th>Nota AV2 real</th>' : ''}<th>${fat ? 'Nota AV2 corrigida (prova x 1,4)' : 'Nota AV2'}</th><th class="esq">Lançado por</th></tr></thead><tbody>${linhas.join('')}</tbody></table></div>`
       : '<p class="regra">Nenhuma disciplina lançada nesta turma ainda.</p>'}`;
 }
 </script>
